@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Bag Control Center - Pro Edition</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Palette Warna Berdasarkan Gambar Presentasi */
+            --bg: #030712;
+            --card-bg: rgba(17, 24, 39, 0.7);
+            --border: rgba(255, 255, 255, 0.08);
+            --accent-pink: #ff2e97; /* Pink Neon */
+            --accent-blue: #6366f1; /* Indigo presentasi */
+            --cyan: #00f2ff;
+            --success: #10b981;
+            --danger: #ff4d4d;
+            --text-main: #ffffff;
+            --text-muted: #94a3b8;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg);
+            /* Gradient background mirip gambar kedua */
+            background-image: 
+                radial-gradient(circle at 10% 10%, rgba(255, 46, 151, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 90%, rgba(99, 102, 241, 0.15) 0%, transparent 40%);
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        header {
+            text-align: left;
+            margin-bottom: 25px;
+            padding-left: 10px;
+            border-left: 4px solid var(--accent-pink);
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: linear-gradient(to right, #fff, var(--accent-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            color: var(--accent-pink);
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .stat-item {
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 18px;
+            border: 1px solid var(--border);
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Badge Styles */
+        .badge {
+            display: inline-block;
+            padding: 10px 24px;
+            border-radius: 14px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            width: 100%;
+            text-align: center;
+        }
+
+        .badge-safe { background: rgba(16, 185, 129, 0.1); color: var(--success); border: 1px solid var(--success); }
+        .badge-warn { background: rgba(245, 158, 11, 0.1); color: #fbbf24; border: 1px solid #fbbf24; }
+        .badge-danger { 
+            background: rgba(255, 46, 151, 0.1); 
+            color: var(--accent-pink); 
+            border: 1px solid var(--accent-pink);
+            box-shadow: 0 0 15px rgba(255, 46, 151, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        /* Buttons Style like Image 1 */
+        .control-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .btn {
+            border: none;
+            padding: 18px;
+            border-radius: 20px;
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-transform: uppercase;
+        }
+
+        .btn-primary { 
+            background: var(--accent-blue); 
+            color: white; 
+            grid-column: span 2;
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-secondary { 
+            background: #1f2937; 
+            color: white; 
+            border: 1px solid var(--border);
+        }
+
+        .btn-danger { 
+            background: rgba(255, 46, 151, 0.1); 
+            color: var(--accent-pink); 
+            border: 1px solid var(--accent-pink); 
+        }
+
+        .btn-success { 
+            background: var(--success); 
+            color: white; 
+            grid-column: span 2; 
+        }
+
+        .btn:hover { filter: brightness(1.2); transform: translateY(-2px); }
+        .btn:active { transform: translateY(0); }
+
+        .chart-container {
+            height: 180px;
+            margin-top: 10px;
+        }
+
+        /* Update Confirm Box Style */
+        #confirmBox {
+            border: 1px solid var(--accent-pink);
+            background: rgba(255, 46, 151, 0.05);
+            animation: slideUp 0.4s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <h1>Smart Bag</h1>
+    </header>
+
+    <div class="glass-card">
+        <div class="status-grid">
+            <div class="stat-item">
+                <span class="stat-label">Inventory Count</span>
+                <span class="stat-value" id="itemCount">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Security Alarm</span>
+                <span class="stat-value" id="alarmText" style="color: var(--text-muted);">STANDBY</span>
+            </div>
+        </div>
+        <div id="modeBadge" class="badge badge-safe">System Secured</div>
+    </div>
+
+    <div class="glass-card">
+        <span class="stat-label">Motion Tracker (X, Y, Z Axis)</span>
+        <div class="chart-container">
+            <canvas id="liveChart"></canvas>
+        </div>
+    </div>
+
+    <div class="glass-card">
+        <span class="stat-label" style="margin-bottom: 15px; display: block;">Tactical Command Panel</span>
+        <div class="control-group">
+            <button class="btn btn-primary" onclick="setCommand('mode', 'ditinggal')">🛡️ Aktifkan Mode Ditinggal</button>
+            <button class="btn btn-secondary" onclick="setCommand('mode', 'normal')">🔓 Mode Normal</button>
+            <button class="btn btn-danger" onclick="setCommand('alarm', 'on')">🔔 Bunyikan Alarm</button>
+            <button class="btn btn-success" style="margin-top: 5px;" onclick="setCommand('alarm', 'off')">✅ Reset Alarm</button>
+        </div>
+    </div>
+
+    <div id="confirmContainer"></div>
+</div>
+
+<script>
+    const ctx = document.getElementById('liveChart').getContext('2d');
+    const chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: [],
+            datasets: [
+                { label: 'X', data: [], borderColor: '#ff2e97', borderWidth: 2, tension: 0.4, pointRadius: 0 },
+                { label: 'Y', data: [], borderColor: '#00f2ff', borderWidth: 2, tension: 0.4, pointRadius: 0 },
+                { label: 'Z', data: [], borderColor: '#6366f1', borderWidth: 2, tension: 0.4, pointRadius: 0 }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { display: true, min: -2, max: 2, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', font: {size: 10} } },
+                x: { display: false }
+            },
+            animation: { duration: 0 }
+        }
+    });
+
+    function setCommand(command, value) {
+        fetch(`api/control.php?command=${command}&value=${value}`)
+            .then(() => {
+                // Beri feedback visual cepat
+                updateStatus();
+            });
+    }
+
+    function confirmIntent(intent) {
+        // Logika konfirmasi sengaja
+        fetch(`api/control.php?command=intent&value=${intent}`) 
+            .then(() => {
+                const box = document.getElementById('confirmBox');
+                if(box) box.style.opacity = '0';
+                setTimeout(updateStatus, 300);
+            });
+    }
+
+    function updateStatus() {
+        fetch('api/data.php')
+            .then(res => res.json())
+            .then(data => {
+                const modeBadge = document.getElementById('modeBadge');
+                const modeName = data.mode || 'AMAN';
+                
+                // Mapping UI Text & Class
+                const modeConfig = {
+                    'AMAN': { text: 'System Secured', class: 'badge-safe' },
+                    'PEMILIK': { text: 'Owner Access', class: 'badge-safe' },
+                    'WARNING': { text: 'Unauthorized Access', class: 'badge-warn' },
+                    'BARANG_KURANG': { text: 'Inventory Breach', class: 'badge-danger' },
+                    'ALARM': { text: 'CRITICAL ALARM', class: 'badge-danger' },
+                    'SETUP': { text: 'System Calibration', class: 'badge-warn' }
+                };
+
+                const config = modeConfig[modeName] || modeConfig['AMAN'];
+                modeBadge.textContent = config.text;
+                modeBadge.className = 'badge ' + config.class;
+
+                // Pop-up Konfirmasi Barang Kurang
+                if (modeName === 'BARANG_KURANG' && !document.getElementById('confirmBox')) {
+                    const confirmContainer = document.getElementById('confirmContainer');
+                    confirmContainer.innerHTML = `
+                        <div id="confirmBox" class="glass-card">
+                            <span class="stat-label" style="color: var(--accent-pink)">⚠️ INVENTORY BREACH!</span>
+                            <p style="font-size: 0.8rem; margin: 10px 0; color: #fff">Apakah pengeluaran barang ini disengaja?</p>
+                            <div class="control-group">
+                                <button class="btn btn-success" style="grid-column: span 1; padding: 12px" onclick="confirmIntent('sengaja')">Sengaja</button>
+                                <button class="btn btn-danger" style="grid-column: span 1; padding: 12px" onclick="setCommand('alarm', 'on')">Pencurian</button>
+                            </div>
+                        </div>`;
+                } else if (modeName !== 'BARANG_KURANG') {
+                    const box = document.getElementById('confirmBox');
+                    if(box) box.remove();
+                }
+
+                // Data Update
+                document.getElementById('itemCount').textContent = data.items || 0;
+                const alarmText = document.getElementById('alarmText');
+                if (data.alarm == 1) {
+                    alarmText.textContent = 'ACTIVE';
+                    alarmText.style.color = 'var(--accent-pink)';
+                } else {
+                    alarmText.textContent = 'STANDBY';
+                    alarmText.style.color = 'var(--success)';
+                }
+
+                // Chart Update
+                const now = new Date().toLocaleTimeString();
+                chart.data.labels.push(now);
+                chart.data.datasets[0].data.push(parseFloat(data.ax || 0));
+                chart.data.datasets[1].data.push(parseFloat(data.ay || 0));
+                chart.data.datasets[2].data.push(parseFloat(data.az || 0));
+
+                if (chart.data.labels.length > 15) {
+                    chart.data.labels.shift();
+                    chart.data.datasets.forEach(d => d.data.shift());
+                }
+                chart.update();
+            })
+            .catch(err => console.log("Waiting for data..."));
+    }
+
+    setInterval(updateStatus, 1500);
+    updateStatus();
+</script>
+</body>
+</html>
